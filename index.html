@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICC Grand World Championship</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#040b1a;--surface:rgba(255,255,255,.045);--surface2:rgba(255,255,255,.07);
+--surface3:rgba(255,255,255,.1);--border:rgba(201,168,76,.12);--border2:rgba(201,168,76,.18);
+--text:#f0ece4;--dim:rgba(240,236,228,.5);--dim2:rgba(240,236,228,.35);
+--gold:#d4af37;--gold2:#f0d060;--gold3:#a07b22;--goldglow:rgba(212,175,55,.15);
+--green:#2ecc71;--red:#e74c3c;--blue:#5b9af5;--purple:#a78bfa;
+--orange:#f59e0b;--teal:#0f4c5c;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.6;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,#0a0e2a 0%,#0d1535 25%,#111b3a 45%,#162040 60%,#1a3528 80%,#1e4a28 92%,#2a5a30 100%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;top:0;left:0;right:0;height:400px;background:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(180,120,255,.06),transparent 50%),radial-gradient(ellipse 60% 40% at 50% 10%,rgba(212,175,55,.06),transparent);pointer-events:none;z-index:0}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes trophyPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* HEADER */
+.hero{position:relative;padding:3rem 2rem 2rem;text-align:center;z-index:1}
+.hero::after{content:'';position:absolute;bottom:0;left:5%;right:5%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent,var(--gold),transparent)}
+.hero-trophy{font-size:2.8rem;margin-bottom:.5rem;animation:trophyPulse 3s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 0 12px rgba(212,175,55,.3))}
+.hero-eyebrow{font-size:.6rem;letter-spacing:5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.6rem}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;background:linear-gradient(135deg,#f0d060,var(--gold),#d4af37,#c9a84c);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.15;margin-bottom:.4rem;text-shadow:none;animation:shimmer 4s linear infinite}
+.hero-sub{color:var(--dim);font-size:.8rem;font-weight:400;letter-spacing:1.5px}
+
+/* CONTROLS */
+.controls{display:flex;flex-direction:column;align-items:center;gap:.7rem;padding:1.1rem 2rem;z-index:10;background:rgba(4,11,26,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--gold3);box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.controls-row{display:flex;align-items:center;gap:.9rem}
+.btn{font-family:'Inter',sans-serif;font-size:.82rem;font-weight:700;padding:.65rem 1.8rem;border-radius:10px;cursor:pointer;transition:all .25s ease;border:none;letter-spacing:.4px}
+.btn-gold{background:linear-gradient(135deg,#f0d060,var(--gold),var(--gold3));color:#0a0a0a;box-shadow:0 2px 15px rgba(212,175,55,.25);font-size:.85rem;padding:.7rem 2rem}
+.btn-gold:hover{box-shadow:0 4px 25px rgba(212,175,55,.4);transform:translateY(-1px)}
+.btn-gold:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.15)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.match-counter{color:var(--gold);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;font-family:'Playfair Display',serif}
+.phase-pill{font-size:.6rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:.35rem .8rem;border-radius:5px;background:rgba(212,175,55,.12);color:var(--gold2);border:1px solid rgba(212,175,55,.2)}
+.progress-wrap{width:min(420px,100%);display:flex;align-items:center;gap:.7rem}
+.progress-bar{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;border:1px solid rgba(255,255,255,.04)}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold3),var(--gold),var(--gold2));border-radius:3px;transition:width .5s ease}
+
+/* TABS */
+.tabs{display:flex;justify-content:center;gap:0;padding:0 1rem;border-bottom:1px solid var(--border);background:rgba(4,11,26,.7);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:'Inter',sans-serif;background:none;border:none;color:var(--dim);padding:.85rem 1.2rem;cursor:pointer;font-size:.7rem;font-weight:600;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);text-shadow:0 0 12px rgba(212,175,55,.2)}
+
+/* CONTENT */
+.cnt{padding:2rem;max-width:1300px;margin:0 auto;position:relative;z-index:1;animation:fadeUp .3s ease}
+
+/* TEAM GRID */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:1rem}
+.team-card{background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:all .3s ease;cursor:pointer}
+.team-card:hover{border-color:var(--gold3);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.4),0 0 20px rgba(212,175,55,.05)}
+.team-head{padding:1rem 1.2rem;display:flex;align-items:center;gap:.8rem;border-bottom:1px solid var(--border);background:rgba(0,0,0,.15)}
+.team-badge{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.6rem;color:#fff;flex-shrink:0;letter-spacing:.5px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.team-head h3{flex:1;font-size:.95rem;font-weight:700;letter-spacing:.3px}
+.team-head .chev{color:var(--dim2);font-size:.7rem;transition:transform .3s ease}
+.team-head .chev.open{transform:rotate(180deg)}
+.team-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.team-body.open{max-height:2000px}
+.player-row{display:flex;align-items:center;padding:.45rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.03);font-size:.78rem;transition:background .15s}
+.player-row:hover{background:rgba(255,255,255,.03)}
+.player-row:last-child{border-bottom:none}
+.player-pos{width:28px;color:var(--dim2);font-size:.7rem;font-weight:500;flex-shrink:0}
+.player-name{flex:1;font-weight:500}
+.player-name .tag{font-size:.55rem;padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:middle;font-weight:700;letter-spacing:.3px}
+.tag-c{background:var(--gold3);color:var(--gold2)}
+.tag-vc{background:rgba(255,255,255,.12);color:var(--dim)}
+.tag-wk{background:rgba(91,154,245,.2);color:var(--blue)}
+.tag-wk2{background:rgba(91,154,245,.1);color:rgba(91,154,245,.6)}
+.player-stat{width:34px;text-align:center;font-size:.7rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat-bat{color:var(--blue)}
+.stat-bowl{color:var(--red)}
+.stat-fld{color:var(--green)}
+.stat-pwr{color:var(--purple)}
+.role-badge{font-size:.5rem;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;margin-left:5px;vertical-align:middle}
+.role-bat{background:rgba(91,154,245,.15);color:var(--blue)}
+.role-ar{background:rgba(167,139,250,.15);color:var(--purple)}
+.role-bowl{background:rgba(231,76,60,.15);color:var(--red)}
+.role-wk{background:rgba(245,158,11,.15);color:var(--orange)}
+.player-stat{position:relative;z-index:1}
+.player-stat-wrap{position:relative;width:34px;text-align:center;display:inline-block}
+.stat-bg{position:absolute;bottom:0;left:1px;right:1px;border-radius:2px;opacity:.12;z-index:0}
+.team-card{border-left:3px solid transparent}
+.reserve-divider{padding:.35rem 1.2rem;font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim2);background:rgba(0,0,0,.2);font-weight:600}
+.rating-header{display:flex;gap:0;padding:.25rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.rating-header span{font-size:.55rem;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+
+/* SCHEDULE TABLE */
+.schedule-wrap{background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.points-wrap{background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{padding:.75rem 1rem;text-align:left;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);background:rgba(0,0,0,.25);border-bottom:1px solid var(--border)}
+td{padding:.65rem 1rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.78rem}
+tr.clickable{cursor:pointer;transition:background .15s}
+tr.clickable:hover{background:rgba(255,255,255,.03)}
+.mini-badge{display:inline-flex;align-items:center;gap:.4rem;font-weight:500}
+.mini-badge .team-badge{width:20px;height:20px;font-size:.45rem;border-radius:4px}
+.status{font-weight:600;font-size:.65rem;letter-spacing:.5px}
+.status-done{color:var(--green)}
+.status-pending{color:var(--dim2)}
+.status-next{color:var(--gold);font-weight:600}
+
+/* POINTS TABLE */
+.points-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.points-wrap td{text-align:center;font-variant-numeric:tabular-nums}
+.points-wrap td:first-child,.points-wrap th:first-child{text-align:center;width:40px}
+.points-wrap td:nth-child(2),.points-wrap th:nth-child(2){text-align:left}
+tr.qualified{background:rgba(201,168,76,.04)}
+tr.qualified td:nth-child(2){position:relative}
+tr.qualified td:nth-child(2)::before{content:'';position:absolute;left:0;top:15%;bottom:15%;width:2px;background:var(--gold);border-radius:1px}
+
+/* KNOCKOUTS */
+.knockout-container{padding:2rem 0}
+.ko-stage{margin-bottom:2.5rem}
+.ko-stage-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--gold);text-align:center;margin-bottom:1.2rem;position:relative}
+.ko-stage-label::after{content:'';display:block;width:40px;height:2px;background:var(--gold3);margin:.5rem auto 0;border-radius:1px}
+.ko-matches{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap}
+.ko-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:340px;overflow:hidden;cursor:pointer;transition:all .3s;position:relative}
+.ko-card:hover{border-color:var(--gold3);box-shadow:0 4px 25px rgba(201,168,76,.12);transform:translateY(-2px)}
+.ko-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:.5rem;font-weight:800;color:var(--dim2);letter-spacing:1px;background:var(--bg);padding:2px 6px;border-radius:3px;border:1px solid var(--border);z-index:1}
+.ko-team{display:flex;align-items:center;padding:.8rem 1rem;gap:.6rem;font-size:.82rem;border-bottom:1px solid var(--border);font-weight:500;transition:background .2s}
+.ko-team:last-child{border-bottom:none}
+.ko-team.winner{font-weight:700;color:var(--gold2);background:rgba(201,168,76,.04)}
+.ko-score{margin-left:auto;font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dim)}
+.ko-team.winner .ko-score{color:var(--gold2)}
+.ko-tbd{padding:.8rem 1rem;color:var(--dim2);font-size:.78rem;font-style:italic;text-align:center;border-bottom:1px solid var(--border)}
+.ko-tbd:last-child{border-bottom:none}
+
+.champion-banner{text-align:center;margin-top:2rem;padding:2.5rem 2rem;background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.03));border:1px solid var(--gold);border-radius:16px;position:relative;overflow:hidden;animation:fadeUp .6s ease}
+.champion-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(201,168,76,.08),transparent);background-size:200% 100%;animation:shimmer 3s ease-in-out infinite;pointer-events:none}
+.champion-banner::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(201,168,76,.1),transparent 70%);pointer-events:none}
+.champion-label{font-size:.65rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem}
+.champion-name{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--gold2);display:flex;align-items:center;justify-content:center;gap:.8rem;text-shadow:0 0 30px rgba(201,168,76,.3)}
+
+/* MATCH MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);z-index:1000;display:flex;justify-content:center;align-items:flex-start;padding:2rem;overflow-y:auto}
+.modal-overlay.hidden{display:none}
+.modal-card{background:linear-gradient(180deg,#0a0e2a,#0d1535 40%,var(--bg));border:1px solid var(--border2);border-radius:16px;max-width:960px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(212,175,55,.05)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,14,42,.95);backdrop-filter:blur(10px);z-index:1;border-radius:16px 16px 0 0}
+.modal-header h2{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--gold2)}
+.modal-close{background:var(--surface2);border:1px solid var(--border);color:var(--dim);cursor:pointer;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s}
+.modal-close:hover{background:var(--surface3);color:var(--text)}
+.modal-body{padding:1.5rem}
+
+/* INNINGS CARD */
+.innings{margin-bottom:2rem;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;overflow:hidden}
+.innings-header{font-size:1rem;font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.6rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+.innings-header .team-badge{width:28px;height:28px;font-size:.5rem;border-radius:6px}
+.innings-score{color:var(--gold2);margin-left:auto;font-size:1rem;font-family:'Playfair Display',serif;font-weight:800}
+.innings table th{font-size:.6rem}
+.innings table td{font-size:.75rem}
+.innings table td:first-child{text-align:left;font-weight:500}
+.total-bar{font-weight:600;padding:.7rem 1rem;background:var(--surface);border-radius:8px;font-size:.78rem;display:flex;justify-content:space-between;margin-top:.5rem}
+.fow-line{font-size:.68rem;color:var(--dim);margin-top:.5rem;line-height:1.7}
+.over-blocks{display:flex;flex-wrap:wrap;gap:3px;margin-top:.75rem}
+.over-block{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;border-radius:5px;background:var(--surface);border:1px solid var(--border);font-variant-numeric:tabular-nums}
+.over-block.high{background:rgba(231,76,60,.12);color:var(--red);border-color:rgba(231,76,60,.2)}
+.over-block.med{background:rgba(241,196,15,.1);color:#f1c40f;border-color:rgba(241,196,15,.15)}
+.over-block.low{background:rgba(46,204,113,.08);color:var(--green);border-color:rgba(46,204,113,.12)}
+.over-block.wkt{box-shadow:inset 0 0 0 1px var(--red)}
+.log-toggle{background:var(--surface);border:1px solid var(--border);color:var(--dim);padding:.45rem .9rem;border-radius:6px;cursor:pointer;font-size:.7rem;font-family:'Inter',sans-serif;margin-top:.75rem;transition:all .2s}
+.log-toggle:hover{background:var(--surface2);color:var(--text)}
+.ball-log{max-height:350px;overflow-y:auto;margin-top:.5rem;font-size:.7rem;line-height:1.8;color:var(--dim)}
+.ball-log .w{color:var(--red);font-weight:700}
+.ball-log .b{color:var(--blue)}
+.ball-log .s{color:var(--purple);font-weight:700}
+.match-result{text-align:center;padding:1.2rem;font-weight:700;color:var(--gold2);font-size:1rem;font-family:'Playfair Display',serif;border-top:1px solid var(--border);background:rgba(212,175,55,.04);border-radius:0 0 12px 12px;letter-spacing:.3px}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--dim);font-size:.85rem}
+.empty-state .icon{font-size:2rem;margin-bottom:.75rem;opacity:.3}
+
+/* STATS TAB */
+.stats-section{margin-bottom:2.5rem}
+.stats-section-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:800;color:var(--gold2);text-align:center;margin-bottom:1.2rem;letter-spacing:.5px}
+.stats-section-title span{display:block;font-family:'Inter',sans-serif;font-size:.55rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--dim2);margin-top:.3rem}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem}
+.stat-card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .3s;position:relative}
+.stat-card:hover{border-color:var(--gold3);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.stat-card-head{padding:1rem 1.2rem;display:flex;align-items:center;gap:.8rem;background:rgba(0,0,0,.2);border-bottom:1px solid var(--border)}
+.stat-card-rank{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--gold);min-width:28px}
+.stat-card-info{flex:1}
+.stat-card-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:800;color:var(--text);letter-spacing:.3px;text-transform:uppercase}
+.stat-card-sub{font-size:.6rem;font-weight:600;color:var(--dim2);letter-spacing:1px;margin-top:2px;display:flex;align-items:center;gap:.5rem}
+.stat-card-sub .team-badge{width:16px;height:16px;font-size:.35rem;border-radius:3px}
+.stat-card-hero{padding:.6rem 1.2rem;text-align:center;background:rgba(212,175,55,.04)}
+.stat-card-hero-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--gold2)}
+.stat-card-hero-label{font-size:.5rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dim2);margin-top:-2px}
+.stat-tiles{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border)}
+.stat-tile{padding:.7rem .5rem;text-align:center;border-right:1px solid var(--border)}
+.stat-tile:last-child{border-right:none}
+.stat-tile-num{font-family:'Playfair Display',serif;font-size:1rem;font-weight:800;color:var(--text)}
+.stat-tile-label{font-size:.45rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim2);margin-top:1px}
+.stat-card.top3{border-color:var(--gold3)}
+.stat-card.top3 .stat-card-rank{color:var(--gold2);text-shadow:0 0 15px rgba(212,175,55,.3)}
+
+/* SITE NAV */
+.site-nav{display:flex;justify-content:center;gap:0;background:rgba(4,11,26,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);position:sticky;top:0;z-index:200}
+.nav-link{font-family:'Inter',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;padding:1rem 2rem;color:var(--dim);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .25s;white-space:nowrap}
+.nav-link:hover{color:var(--text)}
+.nav-link.on{color:var(--gold);border-bottom-color:var(--gold);text-shadow:0 0 12px rgba(212,175,55,.15)}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+/* HOME */
+.home-content{max-width:720px;margin:0 auto;padding:2rem 2rem 4rem;text-align:center;position:relative;z-index:1}
+.home-desc{font-size:.88rem;color:var(--dim);line-height:1.8;margin-bottom:2.5rem;max-width:580px;margin-left:auto;margin-right:auto}
+.home-stats{display:flex;justify-content:center;gap:1rem;margin-bottom:2.5rem;flex-wrap:wrap}
+.home-stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.5rem;min-width:110px;transition:all .3s}
+.home-stat:hover{border-color:var(--gold3);transform:translateY(-2px)}
+.home-stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--gold2)}
+.home-stat-label{font-size:.55rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dim2);margin-top:2px}
+.cta-row{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
+.btn-cta{font-family:'Inter',sans-serif;font-size:.88rem;font-weight:700;padding:.9rem 2.5rem;border-radius:12px;cursor:pointer;transition:all .3s;border:none;letter-spacing:.5px}
+.btn-cta-gold{background:linear-gradient(135deg,#f0d060,var(--gold),var(--gold3));color:#0a0a0a;box-shadow:0 4px 20px rgba(212,175,55,.3)}
+.btn-cta-gold:hover{box-shadow:0 6px 30px rgba(212,175,55,.45);transform:translateY(-2px)}
+.btn-cta-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.18)}
+.btn-cta-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)}
+.teams-hero{padding:2rem 2rem 1.5rem;text-align:center;position:relative;z-index:1}
+.teams-hero::after{content:'';position:absolute;bottom:0;left:5%;right:5%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent,var(--gold),transparent)}
+.teams-hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:900;background:linear-gradient(135deg,#f0d060,var(--gold),#d4af37,#c9a84c);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.15;margin-bottom:.3rem;animation:shimmer 4s linear infinite}
+
+/* TOURNAMENT SUB-TABS */
+.sub-tabs{display:flex;justify-content:center;gap:0;padding:0 1rem;border-bottom:1px solid var(--border);background:rgba(4,11,26,.5);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sub-tabs::-webkit-scrollbar{display:none}
+.sub-tab{font-family:'Inter',sans-serif;background:none;border:none;color:var(--dim);padding:.8rem 1.3rem;cursor:pointer;font-size:.68rem;font-weight:600;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.sub-tab:hover{color:var(--text)}
+.sub-tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+@media(max-width:768px){
+  .hero{padding:1.5rem 1rem 1rem}
+  .cnt{padding:1rem}
+  .team-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr}
+  .ko-matches{flex-direction:column;align-items:center}
+  .controls{padding:.75rem 1rem;gap:.5rem}
+  .controls-row{gap:.5rem;flex-wrap:wrap;justify-content:center}
+  .btn{padding:.5rem 1rem;font-size:.72rem}
+  .btn-gold{padding:.55rem 1.2rem;font-size:.78rem}
+  .tabs{justify-content:flex-start;padding:0 .5rem}
+  .tab{padding:.75rem .9rem;font-size:.62rem;letter-spacing:.5px}
+  .site-nav{gap:0}
+  .nav-link{padding:.8rem 1.2rem;font-size:.62rem;letter-spacing:1px}
+  .home-content{padding:1.5rem 1rem 3rem}
+  .home-stats{gap:.6rem}
+  .home-stat{min-width:90px;padding:.9rem 1rem}
+  .home-stat-num{font-size:1.4rem}
+  .btn-cta{padding:.75rem 1.5rem;font-size:.8rem}
+  .sub-tabs{justify-content:flex-start;padding:0 .5rem}
+  .sub-tab{padding:.7rem .9rem;font-size:.6rem;letter-spacing:.5px}
+}
+</style>
+</head>
+<body>
+<nav class="site-nav" id="siteNav">
+  <button class="nav-link on" onclick="goPage('home')">Home</button>
+  <button class="nav-link" onclick="goPage('teams')">Teams</button>
+  <button class="nav-link" onclick="goPage('tournament')">Tournament</button>
+</nav>
+
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-trophy">🏆</div>
+    <div class="hero-eyebrow">All-Time ODI Tournament</div>
+    <h1>ICC Grand World Championship</h1>
+    <div class="hero-sub">11 Nations · Greatest-Ever ODI XIs · Ball-by-Ball Simulation</div>
+  </div>
+  <div class="home-content">
+    <p class="home-desc">The greatest ODI players from 11 cricketing nations, assembled into all-time XIs, battle it out in a fully simulated ball-by-ball tournament. Round robin, semi-finals, and a grand final to crown the ultimate champion.</p>
+    <div class="home-stats">
+      <div class="home-stat"><div class="home-stat-num">11</div><div class="home-stat-label">Nations</div></div>
+      <div class="home-stat"><div class="home-stat-num">165</div><div class="home-stat-label">Players</div></div>
+      <div class="home-stat"><div class="home-stat-num">58</div><div class="home-stat-label">Matches</div></div>
+      <div class="home-stat"><div class="home-stat-num">~17K</div><div class="home-stat-label">Deliveries</div></div>
+    </div>
+    <div class="cta-row">
+      <button class="btn-cta btn-cta-ghost" onclick="goPage('teams')">Explore Teams →</button>
+      <button class="btn-cta btn-cta-gold" onclick="beginTournament()">Begin Tournament →</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-teams">
+  <div class="teams-hero">
+    <div class="hero-eyebrow">All-Time ODI Squads</div>
+    <h1>The Teams</h1>
+    <div class="hero-sub">11 Nations · 15-Man Squads · Player Ratings</div>
+  </div>
+  <main class="cnt" id="teamsCnt"></main>
+</div>
+
+<div class="page" id="page-tournament">
+  <div class="controls" id="tournControls">
+    <div class="controls-row">
+      <button class="btn btn-gold" onclick="simNext()" id="btnNext">Next Match →</button>
+      <button class="btn btn-ghost" onclick="reset()" id="btnReset">Restart</button>
+    </div>
+    <div class="progress-wrap">
+      <span class="match-counter" id="mc">0 / 58</span>
+      <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <nav class="sub-tabs" id="subTabs"></nav>
+  <main class="cnt" id="cnt"></main>
+</div>
+
+<div id="modal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <div class="modal-header"><h2 id="mtitle"></h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body" id="mbody"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const T=[
+{id:'IND',name:'India',c:'#1a5dab',s:[
+{n:'Rohit Sharma',b:96,w:12,f:72,p:92,r:'bat',t:'M',fl:'c'},
+{n:'Sachin Tendulkar',b:97,w:28,f:68,p:82,r:'bat',t:'S',fl:''},
+{n:'Virat Kohli',b:95,w:8,f:85,p:78,r:'bat',t:'M',fl:''},
+{n:'Yuvraj Singh',b:84,w:52,f:78,p:93,r:'ar',t:'S',fl:''},
+{n:'MS Dhoni',b:89,w:0,f:72,p:90,r:'wk',t:'',fl:'k'},
+{n:'Kapil Dev',b:70,w:83,f:78,p:82,r:'ar',t:'P',fl:'v'},
+{n:'Ravindra Jadeja',b:58,w:79,f:96,p:72,r:'ar',t:'S',fl:''},
+{n:'Anil Kumble',b:18,w:85,f:60,p:25,r:'bowl',t:'S',fl:''},
+{n:'Mohammed Shami',b:8,w:87,f:55,p:20,r:'bowl',t:'P',fl:''},
+{n:'Zaheer Khan',b:12,w:84,f:58,p:22,r:'bowl',t:'P',fl:''},
+{n:'Jasprit Bumrah',b:5,w:93,f:62,p:15,r:'bowl',t:'P',fl:''},
+{n:'Hardik Pandya',b:68,w:65,f:78,p:88,r:'ar',t:'P',fl:''},
+{n:'Kuldeep Yadav',b:8,w:82,f:55,p:18,r:'bowl',t:'S',fl:''},
+{n:'Rahul Dravid',b:78,w:5,f:65,p:55,r:'bat',t:'',fl:'K'},
+{n:'Sourav Ganguly',b:82,w:30,f:55,p:80,r:'bat',t:'M',fl:''}
+]},
+{id:'AUS',name:'Australia',c:'#d4a017',s:[
+{n:'Adam Gilchrist',b:91,w:0,f:80,p:94,r:'wk',t:'',fl:'k'},
+{n:'David Warner',b:89,w:8,f:72,p:88,r:'bat',t:'S',fl:''},
+{n:'Ricky Ponting',b:96,w:10,f:88,p:85,r:'bat',t:'M',fl:'c'},
+{n:'Michael Clarke',b:80,w:30,f:78,p:72,r:'bat',t:'S',fl:''},
+{n:'Andrew Symonds',b:72,w:55,f:88,p:90,r:'ar',t:'M',fl:''},
+{n:'Michael Bevan',b:88,w:35,f:68,p:55,r:'bat',t:'S',fl:''},
+{n:'Glenn Maxwell',b:78,w:55,f:85,p:95,r:'ar',t:'S',fl:''},
+{n:'Shane Warne',b:20,w:87,f:65,p:35,r:'bowl',t:'S',fl:'v'},
+{n:'Mitchell Starc',b:10,w:92,f:58,p:30,r:'bowl',t:'P',fl:''},
+{n:'Brett Lee',b:15,w:86,f:62,p:35,r:'bowl',t:'P',fl:''},
+{n:'Glenn McGrath',b:5,w:92,f:58,p:12,r:'bowl',t:'P',fl:''},
+{n:'Shane Watson',b:78,w:62,f:72,p:90,r:'ar',t:'P',fl:''},
+{n:'Brad Haddin',b:65,w:0,f:72,p:72,r:'wk',t:'',fl:'K'},
+{n:'Adam Zampa',b:8,w:78,f:60,p:18,r:'bowl',t:'S',fl:''},
+{n:'Mitchell Johnson',b:15,w:86,f:58,p:30,r:'bowl',t:'P',fl:''}
+]},
+{id:'ENG',name:'England',c:'#c41e3a',s:[
+{n:'Jason Roy',b:80,w:5,f:72,p:85,r:'bat',t:'',fl:''},
+{n:'Jonny Bairstow',b:82,w:0,f:70,p:88,r:'bat',t:'',fl:'K'},
+{n:'Joe Root',b:86,w:32,f:75,p:65,r:'bat',t:'S',fl:''},
+{n:'Eoin Morgan',b:78,w:5,f:72,p:82,r:'bat',t:'',fl:'c'},
+{n:'Ben Stokes',b:80,w:62,f:82,p:88,r:'ar',t:'P',fl:''},
+{n:'Jos Buttler',b:87,w:0,f:75,p:93,r:'wk',t:'',fl:'kv'},
+{n:'Moeen Ali',b:58,w:65,f:68,p:78,r:'ar',t:'S',fl:''},
+{n:'Chris Woakes',b:45,w:78,f:68,p:50,r:'ar',t:'P',fl:''},
+{n:'Adil Rashid',b:15,w:76,f:62,p:25,r:'bowl',t:'S',fl:''},
+{n:'Jofra Archer',b:8,w:84,f:65,p:25,r:'bowl',t:'P',fl:''},
+{n:'James Anderson',b:8,w:78,f:55,p:15,r:'bowl',t:'P',fl:''},
+{n:'Andrew Flintoff',b:68,w:72,f:72,p:90,r:'ar',t:'P',fl:''},
+{n:'Kevin Pietersen',b:86,w:15,f:68,p:86,r:'bat',t:'S',fl:''},
+{n:'Mark Wood',b:5,w:80,f:58,p:15,r:'bowl',t:'P',fl:''},
+{n:'Graeme Swann',b:15,w:75,f:68,p:28,r:'bowl',t:'S',fl:''}
+]},
+{id:'SA',name:'South Africa',c:'#007a4d',s:[
+{n:'Hashim Amla',b:91,w:5,f:62,p:68,r:'bat',t:'',fl:''},
+{n:'Quinton de Kock',b:85,w:0,f:75,p:85,r:'wk',t:'',fl:'k'},
+{n:'Jacques Kallis',b:88,w:72,f:85,p:78,r:'ar',t:'P',fl:''},
+{n:'AB de Villiers',b:96,w:8,f:92,p:96,r:'bat',t:'',fl:'vK'},
+{n:'Hansie Cronje',b:73,w:35,f:72,p:62,r:'bat',t:'M',fl:'c'},
+{n:'David Miller',b:76,w:5,f:75,p:92,r:'bat',t:'',fl:''},
+{n:'Shaun Pollock',b:45,w:86,f:68,p:48,r:'ar',t:'P',fl:''},
+{n:'Lance Klusener',b:76,w:68,f:72,p:93,r:'ar',t:'P',fl:''},
+{n:'Imran Tahir',b:5,w:78,f:55,p:12,r:'bowl',t:'S',fl:''},
+{n:'Dale Steyn',b:8,w:87,f:58,p:18,r:'bowl',t:'P',fl:''},
+{n:'Allan Donald',b:5,w:88,f:55,p:12,r:'bowl',t:'P',fl:''},
+{n:'Jonty Rhodes',b:55,w:10,f:99,p:55,r:'bat',t:'',fl:''},
+{n:'Keshav Maharaj',b:15,w:72,f:60,p:22,r:'bowl',t:'S',fl:''},
+{n:'Herschelle Gibbs',b:80,w:15,f:78,p:82,r:'bat',t:'',fl:''},
+{n:'Morne Morkel',b:8,w:82,f:58,p:25,r:'bowl',t:'P',fl:''}
+]},
+{id:'NZ',name:'New Zealand',c:'#222222',s:[
+{n:'Martin Guptill',b:80,w:8,f:78,p:88,r:'bat',t:'S',fl:''},
+{n:'Brendon McCullum',b:78,w:5,f:75,p:90,r:'bat',t:'',fl:'K'},
+{n:'Kane Williamson',b:87,w:20,f:78,p:65,r:'bat',t:'S',fl:'c'},
+{n:'Ross Taylor',b:84,w:10,f:68,p:78,r:'bat',t:'',fl:''},
+{n:'Tom Latham',b:72,w:0,f:72,p:60,r:'wk',t:'',fl:'k'},
+{n:'Chris Cairns',b:65,w:68,f:72,p:88,r:'ar',t:'P',fl:''},
+{n:'Richard Hadlee',b:40,w:87,f:65,p:45,r:'bowl',t:'P',fl:''},
+{n:'Daniel Vettori',b:32,w:82,f:70,p:42,r:'bowl',t:'S',fl:'v'},
+{n:'Tim Southee',b:15,w:82,f:62,p:40,r:'bowl',t:'P',fl:''},
+{n:'Trent Boult',b:8,w:84,f:65,p:15,r:'bowl',t:'P',fl:''},
+{n:'Shane Bond',b:5,w:88,f:62,p:15,r:'bowl',t:'P',fl:''},
+{n:'Martin Crowe',b:80,w:25,f:78,p:68,r:'bat',t:'M',fl:''},
+{n:'Mitchell Santner',b:45,w:70,f:72,p:55,r:'ar',t:'S',fl:''},
+{n:'Chris Harris',b:55,w:58,f:78,p:50,r:'ar',t:'M',fl:''},
+{n:'Nathan Astle',b:75,w:30,f:72,p:82,r:'bat',t:'M',fl:''}
+]},
+{id:'SL',name:'Sri Lanka',c:'#1e3a6e',s:[
+{n:'Sanath Jayasuriya',b:88,w:55,f:72,p:94,r:'ar',t:'S',fl:''},
+{n:'Tillakaratne Dilshan',b:83,w:35,f:78,p:80,r:'bat',t:'S',fl:''},
+{n:'Kumar Sangakkara',b:94,w:5,f:72,p:78,r:'wk',t:'',fl:'kv'},
+{n:'Aravinda de Silva',b:88,w:25,f:75,p:82,r:'bat',t:'S',fl:''},
+{n:'Arjuna Ranatunga',b:72,w:15,f:55,p:65,r:'bat',t:'',fl:'c'},
+{n:'Angelo Mathews',b:72,w:55,f:72,p:70,r:'ar',t:'P',fl:''},
+{n:'Thisara Perera',b:55,w:58,f:68,p:85,r:'ar',t:'P',fl:''},
+{n:'Wanindu Hasaranga',b:35,w:80,f:72,p:55,r:'bowl',t:'S',fl:''},
+{n:'Chaminda Vaas',b:25,w:82,f:62,p:35,r:'bowl',t:'P',fl:''},
+{n:'Lasith Malinga',b:5,w:89,f:55,p:18,r:'bowl',t:'P',fl:''},
+{n:'Muttiah Muralitharan',b:5,w:95,f:55,p:10,r:'bowl',t:'S',fl:''},
+{n:'Kusal Perera',b:72,w:5,f:68,p:82,r:'bat',t:'',fl:'K'},
+{n:'Mahela Jayawardene',b:86,w:10,f:78,p:72,r:'bat',t:'M',fl:''},
+{n:'Nuwan Kulasekara',b:20,w:75,f:62,p:30,r:'bowl',t:'P',fl:''},
+{n:'Ajantha Mendis',b:5,w:76,f:55,p:12,r:'bowl',t:'S',fl:''}
+]},
+{id:'PAK',name:'Pakistan',c:'#115740',s:[
+{n:'Saeed Anwar',b:90,w:5,f:65,p:82,r:'bat',t:'',fl:''},
+{n:'Shahid Afridi',b:72,w:68,f:72,p:95,r:'ar',t:'S',fl:'v'},
+{n:'Babar Azam',b:90,w:5,f:75,p:70,r:'bat',t:'',fl:''},
+{n:'Javed Miandad',b:88,w:15,f:68,p:72,r:'bat',t:'',fl:''},
+{n:'Inzamam-ul-Haq',b:86,w:10,f:45,p:78,r:'bat',t:'',fl:''},
+{n:'Imran Khan',b:62,w:84,f:72,p:72,r:'ar',t:'P',fl:'c'},
+{n:'Moin Khan',b:48,w:0,f:70,p:68,r:'wk',t:'',fl:'k'},
+{n:'Wasim Akram',b:35,w:93,f:62,p:55,r:'bowl',t:'P',fl:''},
+{n:'Saqlain Mushtaq',b:10,w:82,f:55,p:20,r:'bowl',t:'S',fl:''},
+{n:'Waqar Younis',b:10,w:90,f:55,p:22,r:'bowl',t:'P',fl:''},
+{n:'Shoaib Akhtar',b:5,w:86,f:55,p:15,r:'bowl',t:'P',fl:''},
+{n:'Mohammed Rizwan',b:78,w:0,f:72,p:72,r:'wk',t:'',fl:'k'},
+{n:'Abdul Razzaq',b:60,w:65,f:68,p:80,r:'ar',t:'P',fl:''},
+{n:'Saeed Ajmal',b:5,w:80,f:55,p:12,r:'bowl',t:'S',fl:''},
+{n:'Fakhar Zaman',b:78,w:5,f:65,p:85,r:'bat',t:'',fl:''}
+]},
+{id:'WI',name:'West Indies',c:'#7b2d3f',s:[
+{n:'Gordon Greenidge',b:89,w:5,f:68,p:85,r:'bat',t:'',fl:''},
+{n:'Chris Gayle',b:84,w:42,f:55,p:97,r:'bat',t:'S',fl:''},
+{n:'Brian Lara',b:88,w:5,f:72,p:82,r:'bat',t:'',fl:'v'},
+{n:'Viv Richards',b:97,w:35,f:85,p:95,r:'bat',t:'S',fl:''},
+{n:'Clive Lloyd',b:83,w:10,f:72,p:88,r:'bat',t:'',fl:'c'},
+{n:'Carl Hooper',b:72,w:48,f:75,p:75,r:'ar',t:'S',fl:''},
+{n:'Jeff Dujon',b:55,w:0,f:78,p:65,r:'wk',t:'',fl:'k'},
+{n:'Roger Harper',b:35,w:72,f:90,p:40,r:'ar',t:'S',fl:''},
+{n:'Malcolm Marshall',b:20,w:89,f:62,p:30,r:'bowl',t:'P',fl:''},
+{n:'Joel Garner',b:10,w:87,f:60,p:20,r:'bowl',t:'P',fl:''},
+{n:'Curtly Ambrose',b:5,w:88,f:58,p:12,r:'bowl',t:'P',fl:''},
+{n:'Shivnarine Chanderpaul',b:78,w:15,f:55,p:55,r:'bat',t:'S',fl:''},
+{n:'Desmond Haynes',b:86,w:5,f:68,p:72,r:'bat',t:'',fl:''},
+{n:'Courtney Walsh',b:5,w:85,f:55,p:10,r:'bowl',t:'P',fl:''},
+{n:'Shai Hope',b:72,w:5,f:68,p:65,r:'bat',t:'',fl:'K'}
+]},
+{id:'BAN',name:'Bangladesh',c:'#2e8b57',s:[
+{n:'Tamim Iqbal',b:78,w:5,f:65,p:78,r:'bat',t:'',fl:''},
+{n:'Soumya Sarkar',b:58,w:25,f:65,p:68,r:'bat',t:'M',fl:''},
+{n:'Shakib Al Hasan',b:80,w:78,f:72,p:76,r:'ar',t:'S',fl:'v'},
+{n:'Mushfiqur Rahim',b:72,w:0,f:68,p:65,r:'wk',t:'',fl:'k'},
+{n:'Liton Das',b:68,w:5,f:65,p:72,r:'bat',t:'',fl:'K'},
+{n:'Mahmudullah',b:68,w:42,f:68,p:68,r:'ar',t:'S',fl:''},
+{n:'Mashrafe Mortaza',b:25,w:72,f:62,p:35,r:'bowl',t:'P',fl:'c'},
+{n:'Mehidy Hasan Miraz',b:38,w:72,f:68,p:50,r:'ar',t:'S',fl:''},
+{n:'Abdur Razzak',b:10,w:72,f:55,p:18,r:'bowl',t:'S',fl:''},
+{n:'Mustafizur Rahman',b:5,w:76,f:55,p:15,r:'bowl',t:'P',fl:''},
+{n:'Taskin Ahmed',b:5,w:72,f:58,p:15,r:'bowl',t:'P',fl:''},
+{n:'Habibul Bashar',b:65,w:5,f:60,p:50,r:'bat',t:'',fl:''},
+{n:'Rubel Hossain',b:5,w:68,f:55,p:12,r:'bowl',t:'P',fl:''},
+{n:'Mosaddek Hossain',b:55,w:35,f:62,p:55,r:'ar',t:'S',fl:''},
+{n:'Imrul Kayes',b:60,w:5,f:62,p:55,r:'bat',t:'',fl:''}
+]},
+{id:'ZIM',name:'Zimbabwe',c:'#c8102e',s:[
+{n:'Neil Johnson',b:72,w:65,f:72,p:75,r:'ar',t:'P',fl:''},
+{n:'Grant Flower',b:70,w:35,f:65,p:62,r:'bat',t:'S',fl:''},
+{n:'Brendan Taylor',b:72,w:5,f:65,p:72,r:'bat',t:'',fl:''},
+{n:'Andy Flower',b:82,w:8,f:75,p:70,r:'wk',t:'',fl:'k'},
+{n:'Sean Williams',b:65,w:42,f:65,p:65,r:'ar',t:'S',fl:''},
+{n:'Sikandar Raza',b:68,w:55,f:68,p:72,r:'ar',t:'S',fl:'v'},
+{n:'Heath Streak',b:42,w:78,f:68,p:55,r:'ar',t:'P',fl:'c'},
+{n:'Paul Strang',b:25,w:72,f:62,p:35,r:'bowl',t:'S',fl:''},
+{n:'Ray Price',b:10,w:70,f:55,p:20,r:'bowl',t:'S',fl:''},
+{n:'Tendai Chatara',b:5,w:68,f:55,p:15,r:'bowl',t:'P',fl:''},
+{n:'Henry Olonga',b:5,w:68,f:55,p:18,r:'bowl',t:'P',fl:''},
+{n:'Tatenda Taibu',b:60,w:0,f:68,p:55,r:'wk',t:'',fl:'k'},
+{n:'Alistair Campbell',b:65,w:10,f:65,p:60,r:'bat',t:'',fl:''},
+{n:'Blessing Muzarabani',b:5,w:72,f:58,p:20,r:'bowl',t:'P',fl:''},
+{n:'Hamilton Masakadza',b:68,w:15,f:65,p:65,r:'bat',t:'',fl:''}
+]},
+{id:'AFG',name:'Afghanistan',c:'#3e92cc',s:[
+{n:'Rahmanullah Gurbaz',b:78,w:0,f:68,p:88,r:'wk',t:'',fl:'k'},
+{n:'Ibrahim Zadran',b:72,w:5,f:65,p:65,r:'bat',t:'',fl:''},
+{n:'Rahmat Shah',b:65,w:10,f:60,p:55,r:'bat',t:'S',fl:''},
+{n:'Hashmatullah Shahidi',b:70,w:8,f:60,p:58,r:'bat',t:'',fl:'c'},
+{n:'Azmathullah Omarzai',b:62,w:62,f:68,p:75,r:'ar',t:'P',fl:''},
+{n:'Mohammad Nabi',b:65,w:72,f:72,p:78,r:'ar',t:'S',fl:''},
+{n:'Najibullah Zadran',b:68,w:5,f:68,p:82,r:'bat',t:'',fl:''},
+{n:'Rashid Khan',b:42,w:92,f:78,p:65,r:'bowl',t:'S',fl:'v'},
+{n:'Mujeeb ur Rahman',b:5,w:78,f:58,p:15,r:'bowl',t:'S',fl:''},
+{n:'Dawlat Zadran',b:5,w:68,f:55,p:15,r:'bowl',t:'P',fl:''},
+{n:'Hamid Hassan',b:5,w:68,f:58,p:18,r:'bowl',t:'P',fl:''},
+{n:'Mohammad Shahzad',b:68,w:0,f:60,p:78,r:'wk',t:'',fl:'K'},
+{n:'Gulbadin Naib',b:42,w:60,f:62,p:55,r:'ar',t:'P',fl:''},
+{n:'AM Ghazanfar',b:8,w:68,f:55,p:15,r:'bowl',t:'S',fl:''},
+{n:'Fazalhaq Farooqi',b:5,w:76,f:58,p:15,r:'bowl',t:'P',fl:''}
+]}
+];
+
+// ===== MATCH ENGINE =====
+const CMT={
+0:['Dot ball.','Defended solidly.','Left alone outside off.','Played and missed.','Tight line, no run.','Good length, no run.'],
+1:['Pushed for a single.','Quick single taken.','Rotates strike.','Nudged for one.','Turned for a single.'],
+2:['Two runs, good running.','Placed into the gap, two.','Driven wide, back for two.'],
+3:['Three taken! Great running.','Into the deep, three runs.','Misfield! Back for three.'],
+4:['FOUR! Through the covers!','FOUR! Cut to the boundary!','FOUR! Punched through mid-off!','FOUR! Flicked off the pads!','FOUR! Swept beautifully!','FOUR! Past the keeper!'],
+6:['SIX! That\'s massive!','SIX! Into the stands!','MAXIMUM! Over long-on!','SIX! Effortless power!','SIX! Out of the ground!'],
+W:['BOWLED! Stumps rattled!','CAUGHT! Taken at ','LBW! Dead in front!','RUN OUT! Direct hit!','STUMPED! Lightning work!'],
+wd:['Wide ball, one extra.','Down leg, wide.','Too wide outside off.'],
+nb:['No ball! Overstepping.','No ball! Free hit coming.']
+};
+const FP=['slip','gully','point','cover','mid-off','mid-on','mid-wicket','square leg','fine leg','long-off','long-on','deep mid-wicket','third man','the deep'];
+function pickCmt(r,w){if(w){let d=Math.random();if(d<.22)return CMT.W[0];if(d<.65)return CMT.W[1]+FP[Math.floor(Math.random()*FP.length)]+'!';if(d<.82)return CMT.W[2];if(d<.92)return CMT.W[3];return CMT.W[4];}let a=CMT[r]||CMT[0];return a[Math.floor(Math.random()*a.length)];}
+function getPhase(o){return o<10?'pp':o<40?'mid':'death';}
+function getBowlers(t){let xi=t.s.slice(0,11),b=xi.filter(p=>p.w>=30).sort((a,b)=>b.w-a.w);if(b.length<5){let e=xi.filter(p=>p.w>=10&&p.w<30).sort((a,c)=>c.w-a.w);while(b.length<5&&e.length)b.push(e.shift());}return b;}
+function teamFld(t){return t.s.slice(0,11).reduce((s,p)=>s+p.f,0)/11;}
+
+function simBall(bat,bowl,phase,wkts,target,bRem,score,fA){
+let mu=Math.max(.45,Math.min(2.2,(bat.b/78)/(bowl.w/72)));
+let pw=(bat.p||70)/75;
+let fl=(fA||70)/72;
+let p={d:.43,s:.28,db:.08,tr:.015,f:.068,sx:.024,wk:.028,wd:.022,nb:.012};
+p.d*=(1/mu)*.7+.3;p.s*=mu*.4+.6;p.db*=mu*.5+.5;p.f*=mu*(pw*.35+.65);p.sx*=mu*1.1*(pw*.55+.45);p.wk*=(1/mu)*.8+.2;
+p.wk*=fl*.15+.85;p.db*=(1/fl)*.2+.8;p.tr*=(1/fl)*.3+.7;
+if(phase==='pp'){p.f*=1.2;p.sx*=1.05;p.wk*=1.05;p.d*=.92;}
+else if(phase==='death'){p.f*=1.35;p.sx*=1.9;p.wk*=1.25;p.d*=.82;p.s*=.92;}
+if(wkts>=5){p.d*=1.08;p.wk*=1.15;p.sx*=.75;}
+if(wkts>=8){p.d*=1.15;p.wk*=1.25;p.f*=.85;p.sx*=.55;}
+if(target!==null&&bRem>0){let rr=(target-score)/(bRem/6);
+if(rr>10){p.f*=1.5;p.sx*=2;p.wk*=1.5;p.d*=.6;}else if(rr>8){p.f*=1.3;p.sx*=1.5;p.wk*=1.2;p.d*=.8;}
+else if(rr>6.5){p.f*=1.1;p.sx*=1.2;p.wk*=1.05;}else if(rr<3){p.d*=1.1;p.sx*=.5;p.wk*=.7;}
+else if(rr<4.5){p.d*=1.05;p.sx*=.7;p.wk*=.85;}}
+let tot=Object.values(p).reduce((a,b)=>a+b,0),r=Math.random()*tot,c=0;
+for(let[k,v]of Object.entries(p)){c+=v;if(r<=c)return k;}return 'd';}
+
+function simInnings(batT,bowlT,target){
+let xi=batT.s.slice(0,11),bwl=getBowlers(bowlT),fA=teamFld(bowlT);
+let order=[...xi],str=0,non=1,nxt=2,sc=0,wk=0,lb=0,ext={w:0,nb:0};
+let bs=order.map(p=>({n:p.n,r:0,b:0,f:0,sx:0,out:false,how:'not out',sr:0}));
+let ba=bwl.map(p=>({n:p.n,balls:0,m:0,r:0,w:0,t:p.t,rating:p.w,coM:true}));
+let fow=[],oR=[],coR=0,coW=false,lastBI=-1,curBI=-1,blog=[];
+
+function pickB(){let ov=Math.floor(lb/6),ph=getPhase(ov);
+let el=ba.map((b,i)=>({...b,i})).filter(b=>b.i!==lastBI&&b.balls<60);
+if(!el.length)el=ba.map((b,i)=>({...b,i})).filter(b=>b.balls<60);if(!el.length)return 0;
+el.sort((a,b)=>{let aR=a.rating+(a.t==='P'&&ph!=='mid'?5:a.t==='S'&&ph==='mid'?3:0)+Math.random()*12;
+let bR=b.rating+(b.t==='P'&&ph!=='mid'?5:b.t==='S'&&ph==='mid'?3:0)+Math.random()*12;return bR-aR;});return el[0].i;}
+
+while(wk<10&&lb<300){
+if(lb%6===0){if(lb>0){oR.push({r:coR,w:coW});if(curBI>=0){if(ba[curBI].coM&&coR===0)ba[curBI].m++;ba[curBI].coM=true;}
+coR=0;coW=false;lastBI=curBI;[str,non]=[non,str];}curBI=pickB();}
+let ov=Math.floor(lb/6),ph=getPhase(ov),bR=300-lb,bp=bwl[curBI];
+let res=simBall(order[str],bp,ph,wk,target,bR,sc,fA);
+let runs=0,wkt=false,extra=null;
+if(res==='wd'){runs=1;extra='wd';ext.w++;ba[curBI].r++;ba[curBI].coM=false;sc++;coR++;}
+else if(res==='nb'){runs=1;extra='nb';ext.nb++;ba[curBI].r++;ba[curBI].coM=false;sc++;coR++;lb--;}
+else if(res==='wk'){wkt=true;wk++;ba[curBI].w++;coW=true;bs[str].out=true;bs[str].how=pickCmt(0,true);
+fow.push({w:wk,s:sc,n:order[str].n,o:Math.floor(lb/6)+'.'+(lb%6+1)});
+if(wk<10&&nxt<11){str=nxt;nxt++;}}
+else{let rv={d:0,s:1,db:2,tr:3,f:4,sx:6}[res]||0;runs=rv;sc+=rv;bs[str].r+=rv;
+if(rv===4)bs[str].f++;if(rv===6)bs[str].sx++;ba[curBI].r+=rv;if(rv>0)ba[curBI].coM=false;coR+=rv;if(rv%2===1)[str,non]=[non,str];}
+bs[str!==undefined?str:0].b++;if(!extra||extra==='nb')lb++;ba[curBI].balls++;
+let ovS=Math.floor((lb-1)/6)+'.'+((lb-1)%6+1);if(res==='wd')ovS=Math.floor(lb/6)+'.*';
+blog.push({ov:ovS,bw:bp.n,bt:order[str>=0?str:0].n,r:runs,w:wkt,ex:extra,cmt:pickCmt(runs,wkt)});
+if(target!==null&&sc>=target)break;}
+oR.push({r:coR,w:coW});bs.forEach(s=>{s.sr=s.b?+(s.r/s.b*100).toFixed(1):0;});
+let bS=ba.filter(b=>b.balls>0).map(b=>({n:b.n,o:Math.floor(b.balls/6)+(b.balls%6?'.'+b.balls%6:''),m:b.m,r:b.r,w:b.w,ec:b.balls?+(b.r/(b.balls/6)).toFixed(1):0}));
+let overs=Math.floor(lb/6)+(lb%6?'.'+lb%6:'');
+return{team:batT.name,score:sc,wkts:wk,overs,legalBalls:lb,extras:ext,batStats:bs.filter(s=>s.b>0||s.out),bwlStats:bS,fow,overRuns:oR,ballLog:blog};}
+
+function simMatch(t1,t2){let i1=simInnings(t1,t2,null),tgt=i1.score+1,i2=simInnings(t2,t1,tgt);
+let winner,margin;if(i2.score>=tgt){winner=t2;margin={t:'wickets',v:10-i2.wkts};}
+else if(i2.score<i1.score){winner=t1;margin={t:'runs',v:i1.score-i2.score};}
+else{winner=null;margin={t:'tie',v:0};}
+let r;if(!winner)r='Match Tied';else if(margin.t==='runs')r=winner.name+' won by '+margin.v+' runs';
+else r=winner.name+' won by '+margin.v+' wicket'+(margin.v!==1?'s':'');
+return{t1,t2,inn1:i1,inn2:i2,winner,margin,result:r};}
+
+// ===== TOURNAMENT =====
+let schedule=[],results=[],knockouts={sf1:null,sf2:null,f:null},curMatch=0,phase='rr',tournamentNum=0;
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function genSchedule(){
+schedule=[];
+// Generate all 55 unique pairings
+for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){
+  // Randomize who bats first
+  if(Math.random()<.5)schedule.push({t1:i,t2:j});
+  else schedule.push({t1:j,t2:i});
+}
+// Full Fisher-Yates shuffle for completely random match order
+shuffle(schedule);
+}
+
+function calcPoints(){let pts=T.map((t,i)=>({idx:i,name:t.name,id:t.id,c:t.c,p:0,w:0,l:0,t:0,played:0,rf:0,ro:0,of:0,oo:0}));
+results.forEach(m=>{if(!m)return;let i1=T.indexOf(m.t1),i2=T.indexOf(m.t2);
+pts[i1].played++;pts[i2].played++;
+pts[i1].rf+=m.inn1.score;pts[i1].of+=m.inn1.legalBalls;pts[i1].ro+=m.inn2.score;pts[i1].oo+=m.inn2.legalBalls;
+pts[i2].rf+=m.inn2.score;pts[i2].of+=m.inn2.legalBalls;pts[i2].ro+=m.inn1.score;pts[i2].oo+=m.inn1.legalBalls;
+if(!m.winner){pts[i1].t++;pts[i2].t++;pts[i1].p++;pts[i2].p++;}
+else if(m.winner===m.t1){pts[i1].w++;pts[i2].l++;pts[i1].p+=2;}
+else{pts[i2].w++;pts[i1].l++;pts[i2].p+=2;}});
+pts.forEach(p=>{let rF=p.of>0?p.rf/(p.of/6):0,rA=p.oo>0?p.ro/(p.oo/6):0;p.nrr=+(rF-rA).toFixed(3);});
+pts.sort((a,b)=>b.p-a.p||b.nrr-a.nrr);return pts;}
+
+function simNext(){
+if(phase==='done')return;
+if(activePage!=='tournament')goPage('tournament');
+if(phase==='rr'){
+  if(curMatch>=schedule.length){phase='ko';activeTab='knockouts';simKO();return;}
+  let m=schedule[curMatch];results[curMatch]=simMatch(T[m.t1],T[m.t2]);curMatch++;
+  // Auto-show the match scorecard
+  showMatch(curMatch-1,'rr');
+  if(curMatch>=schedule.length)phase='ko';
+  activeTab='schedule';
+}else if(phase==='ko'){
+  activeTab='knockouts';
+  simKO();
+}
+updateUI();}
+
+function simKO(){let pts=calcPoints(),top4=pts.slice(0,4);
+if(!knockouts.sf1){knockouts.sf1=simMatch(T[top4[0].idx],T[top4[3].idx]);updateUI();return;}
+if(!knockouts.sf2){knockouts.sf2=simMatch(T[top4[1].idx],T[top4[2].idx]);updateUI();return;}
+if(!knockouts.f&&knockouts.sf1.winner&&knockouts.sf2.winner){knockouts.f=simMatch(knockouts.sf1.winner,knockouts.sf2.winner);phase='done';updateUI();return;}
+phase='done';updateUI();}
+
+function reset(){results=[];curMatch=0;phase='rr';knockouts={sf1:null,sf2:null,f:null};tournamentNum++;genSchedule();goPage('home');}
+
+// ===== UI =====
+let activePage='home',activeTab='schedule';
+const subTabDefs=[{id:'schedule',label:'Schedule'},{id:'points',label:'Points Table'},{id:'stats',label:'Stats'},{id:'knockouts',label:'Knockouts'}];
+
+function goPage(id){
+activePage=id;
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById('page-'+id).classList.add('active');
+document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('on'));
+let idx=['home','teams','tournament'].indexOf(id);
+if(idx>=0)document.querySelectorAll('.nav-link')[idx].classList.add('on');
+if(id==='teams')document.getElementById('teamsCnt').innerHTML=renderSquads();
+if(id==='tournament'){renderSubTabs();renderContent();}
+window.scrollTo(0,0);
+}
+
+function beginTournament(){activeTab='schedule';goPage('tournament');}
+
+function badge(t,mini){let s=mini?'width:20px;height:20px;font-size:.45rem;border-radius:4px':'';return `<span class="team-badge" style="background:${t.c};${s}">${t.id}</span>`;}
+function flags(fl){let h='';if(fl.includes('c'))h+='<span class="tag tag-c">C</span>';if(fl.includes('v'))h+='<span class="tag tag-vc">VC</span>';
+if(fl.includes('k')&&!fl.includes('K'))h+='<span class="tag tag-wk">WK</span>';if(fl.includes('K'))h+='<span class="tag tag-wk2">wk</span>';return h;}
+
+function renderSubTabs(){document.getElementById('subTabs').innerHTML=subTabDefs.map(t=>`<button class="sub-tab${activeTab===t.id?' on':''}" onclick="switchTab('${t.id}')">${t.label}</button>`).join('');}
+function switchTab(id){activeTab=id;renderSubTabs();renderContent();}
+function renderContent(){let el=document.getElementById('cnt');
+if(activeTab==='schedule')el.innerHTML=renderSchedule();
+else if(activeTab==='points')el.innerHTML=renderPoints();else if(activeTab==='stats')el.innerHTML=renderStats();else if(activeTab==='knockouts')el.innerHTML=renderKnockouts();}
+
+function roleBadge(r){let m={bat:['BAT','role-bat'],bowl:['BOWL','role-bowl'],ar:['AR','role-ar'],wk:['WK','role-wk']};let d=m[r]||m.bat;return `<span class="role-badge ${d[1]}">${d[0]}</span>`;}
+function statCell(v,cls,max){let h=Math.round(v/max*100);return `<span class="player-stat-wrap"><span class="stat-bg ${cls}" style="height:${h}%"></span><span class="player-stat ${cls}">${v}</span></span>`;}
+function renderSquads(){let h='<div class="team-grid">';
+T.forEach((t,ti)=>{h+=`<div class="team-card" style="border-left-color:${t.c}" onclick="toggleCard(${ti})"><div class="team-head">${badge(t)}<h3>${t.name}</h3><span class="chev" id="ch${ti}">▾</span></div>`;
+h+=`<div class="team-body" id="tb${ti}">`;
+h+=`<div class="rating-header"><span style="flex:1"></span><span class="stat-bat" style="width:34px;text-align:center">BAT</span><span class="stat-bowl" style="width:34px;text-align:center">BWL</span><span class="stat-fld" style="width:34px;text-align:center">FLD</span><span class="stat-pwr" style="width:34px;text-align:center">PWR</span></div>`;
+t.s.forEach((p,pi)=>{if(pi===11)h+=`<div class="reserve-divider">Reserves</div>`;
+let pos=pi<11?(pi<2?'O'+(pi+1):(pi+1)):('R'+(pi-10));
+h+=`<div class="player-row"><span class="player-pos">${pos}</span><span class="player-name">${p.n}${flags(p.fl)}${roleBadge(p.r)}</span>`;
+h+=`${statCell(p.b,'stat-bat',100)}${statCell(p.w,'stat-bowl',100)}${statCell(p.f,'stat-fld',100)}${statCell(p.p,'stat-pwr',100)}</div>`;});
+h+='</div></div>';});return h+'</div>';}
+
+function toggleCard(i){document.getElementById('tb'+i).classList.toggle('open');document.getElementById('ch'+i).classList.toggle('open');event.stopPropagation();}
+
+function renderSchedule(){let h='<div class="schedule-wrap"><table><thead><tr><th>#</th><th>Match</th><th>Result</th><th>Status</th></tr></thead><tbody>';
+schedule.forEach((m,i)=>{let r=results[i],cls=r?'clickable':'',oc=r?`onclick="showMatch(${i},'rr')"`:'';let isNext=!r&&i===curMatch&&phase==='rr';let zb=i%2?'background:rgba(255,255,255,.02)':'';let rowStyle=isNext?'background:rgba(201,168,76,.06);border-left:2px solid var(--gold)':zb;
+h+=`<tr class="${cls}" ${oc} style="${rowStyle}"><td>${i+1}</td><td><span class="mini-badge">${badge(T[m.t1],true)} ${T[m.t1].name}</span> vs <span class="mini-badge">${badge(T[m.t2],true)} ${T[m.t2].name}</span></td>`;
+h+=`<td>${r?r.result:'—'}</td><td><span class="status ${r?'status-done':isNext?'status-next':'status-pending'}">${r?'✓ Done':isNext?'▶ Next':'Pending'}</span></td></tr>`;});
+if(knockouts.sf1){h+=`<tr class="clickable" onclick="showMatch(0,'sf1')"><td style="color:var(--gold)">SF1</td><td><span class="mini-badge">${badge(knockouts.sf1.t1,true)} ${knockouts.sf1.t1.name}</span> vs <span class="mini-badge">${badge(knockouts.sf1.t2,true)} ${knockouts.sf1.t2.name}</span></td><td>${knockouts.sf1.result}</td><td><span class="status status-done">✓ Done</span></td></tr>`;}
+if(knockouts.sf2){h+=`<tr class="clickable" onclick="showMatch(0,'sf2')"><td style="color:var(--gold)">SF2</td><td><span class="mini-badge">${badge(knockouts.sf2.t1,true)} ${knockouts.sf2.t1.name}</span> vs <span class="mini-badge">${badge(knockouts.sf2.t2,true)} ${knockouts.sf2.t2.name}</span></td><td>${knockouts.sf2.result}</td><td><span class="status status-done">✓ Done</span></td></tr>`;}
+if(knockouts.f){h+=`<tr class="clickable" onclick="showMatch(0,'final')"><td style="color:var(--gold)">F</td><td><span class="mini-badge">${badge(knockouts.f.t1,true)} ${knockouts.f.t1.name}</span> vs <span class="mini-badge">${badge(knockouts.f.t2,true)} ${knockouts.f.t2.name}</span></td><td>${knockouts.f.result}</td><td><span class="status status-done">✓ Done</span></td></tr>`;}
+return h+'</tbody></table></div>';}
+
+function renderPoints(){let pts=calcPoints();
+let h='<div class="points-wrap"><table><thead><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th></tr></thead><tbody>';
+pts.forEach((p,i)=>{let zb=i%2?'background:rgba(255,255,255,.02)':'';let posStyle=i<4?`color:var(--gold);font-weight:700`:'color:var(--dim)';h+=`<tr class="${i<4?'qualified':''}" style="${zb}"><td style="${posStyle}">${i+1}</td><td><span class="mini-badge">${badge(T[p.idx],true)} ${p.name}</span></td><td>${p.played}</td><td>${p.w}</td><td>${p.l}</td><td>${p.t}</td><td><strong>${p.p}</strong></td><td style="color:${p.nrr>=0?'var(--green)':'var(--red)'}">${p.nrr>0?'+':''}${p.nrr}</td></tr>`;});
+h+='</tbody></table></div>';
+if(curMatch>0)h+='<p style="font-size:.68rem;color:var(--dim2);margin-top:.75rem;text-align:center">Top 4 teams qualify for semi-finals</p>';
+return h;}
+
+function aggregateStats(){
+let allMatches=[...results];
+if(knockouts.sf1)allMatches.push(knockouts.sf1);if(knockouts.sf2)allMatches.push(knockouts.sf2);if(knockouts.f)allMatches.push(knockouts.f);
+let batMap={},bwlMap={};
+allMatches.forEach(m=>{if(!m)return;
+[{inn:m.inn1,team:m.t1},{inn:m.inn2,team:m.t2}].forEach(({inn,team})=>{
+inn.batStats.forEach(bs=>{let k=bs.n+'|'+team.id;if(!batMap[k])batMap[k]={n:bs.n,team:team,inn:0,runs:0,balls:0,fours:0,sixes:0,outs:0,hs:0,hsNo:false,fifties:0,hundreds:0};
+let p=batMap[k];p.inn++;p.runs+=bs.r;p.balls+=bs.b;p.fours+=bs.f;p.sixes+=bs.sx;if(bs.out)p.outs++;
+if(bs.r>p.hs||(bs.r===p.hs&&!bs.out)){p.hs=bs.r;p.hsNo=!bs.out;}
+if(bs.r>=100)p.hundreds++;else if(bs.r>=50)p.fifties++;});
+inn.bwlStats.forEach(bs=>{let k=bs.n+'|'+team.id;if(!bwlMap[k])bwlMap[k]={n:bs.n,team:team,inn:0,overs:0,maidens:0,runs:0,wkts:0,best:'0/0',bestW:0,bestR:999,threes:0,fives:0,balls:0};
+let p=bwlMap[k];p.inn++;let oParts=String(bs.o).split('.');let bls=parseInt(oParts[0])*6+(oParts[1]?parseInt(oParts[1]):0);
+p.balls+=bls;p.overs=Math.floor(p.balls/6)+(p.balls%6?'.'+p.balls%6:'');p.maidens+=bs.m;p.runs+=bs.r;p.wkts+=bs.w;
+if(bs.w>p.bestW||(bs.w===p.bestW&&bs.r<p.bestR)){p.bestW=bs.w;p.bestR=bs.r;p.best=bs.w+'/'+bs.r;}
+if(bs.w>=5)p.fives++;else if(bs.w>=3)p.threes++;});});});
+let batters=Object.values(batMap).sort((a,b)=>b.runs-a.runs).slice(0,20);
+let bowlers=Object.values(bwlMap).filter(b=>b.wkts>0).sort((a,b)=>b.wkts-a.wkts||(a.balls?a.runs/a.balls:99)-(b.balls?b.runs/b.balls:99)).slice(0,20);
+batters.forEach(b=>{b.avg=b.outs?+(b.runs/b.outs).toFixed(1):b.runs;b.sr=b.balls?+(b.runs/b.balls*100).toFixed(1):0;});
+bowlers.forEach(b=>{b.avg=b.wkts?+(b.runs/b.wkts).toFixed(1):0;b.econ=b.balls?+(b.runs/(b.balls/6)).toFixed(2):0;});
+return{batters,bowlers};}
+
+function findTeamForPlayer(name){for(let t of T)for(let p of t.s)if(p.n===name)return{team:t,role:p.r};return null;}
+
+function renderStats(){
+let done=results.length+(knockouts.sf1?1:0)+(knockouts.sf2?1:0)+(knockouts.f?1:0);
+if(done===0)return '<div class="empty-state"><div class="icon">📊</div>Play some matches to see tournament stats.</div>';
+let{batters,bowlers}=aggregateStats();
+let h='';
+h+='<div class="stats-section"><div class="stats-section-title">🏏 Top Run Scorers<span>Tournament Batting Leaderboard</span></div><div class="stats-grid">';
+batters.forEach((b,i)=>{let tp=b.team||findTeamForPlayer(b.n)?.team;let role=findTeamForPlayer(b.n)?.role||'bat';
+let rc=roleBadge(role);
+h+=`<div class="stat-card${i<3?' top3':''}">`;
+h+=`<div class="stat-card-head"><span class="stat-card-rank">${i+1}</span>`;
+h+=`<div class="stat-card-info"><div class="stat-card-name">${b.n}</div>`;
+h+=`<div class="stat-card-sub">${tp?badge(tp,true):''}${tp?tp.name:''} · ${rc}</div></div></div>`;
+h+=`<div class="stat-card-hero"><div class="stat-card-hero-num">${b.runs.toLocaleString()}</div><div class="stat-card-hero-label">Runs</div></div>`;
+h+=`<div class="stat-tiles">`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.inn}</div><div class="stat-tile-label">Innings</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.avg}</div><div class="stat-tile-label">Average</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.sr}</div><div class="stat-tile-label">Strike Rate</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.hs}${b.hsNo?'*':''}</div><div class="stat-tile-label">High Score</div></div>`;
+h+=`</div><div class="stat-tiles">`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.hundreds}</div><div class="stat-tile-label">100s</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.fifties}</div><div class="stat-tile-label">50s</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.fours}</div><div class="stat-tile-label">Fours</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.sixes}</div><div class="stat-tile-label">Sixes</div></div>`;
+h+=`</div></div>`;});
+h+='</div></div>';
+
+h+='<div class="stats-section"><div class="stats-section-title">🔥 Top Wicket Takers<span>Tournament Bowling Leaderboard</span></div><div class="stats-grid">';
+bowlers.forEach((b,i)=>{let tp=b.team||findTeamForPlayer(b.n)?.team;let role=findTeamForPlayer(b.n)?.role||'bowl';
+let rc=roleBadge(role);
+h+=`<div class="stat-card${i<3?' top3':''}">`;
+h+=`<div class="stat-card-head"><span class="stat-card-rank">${i+1}</span>`;
+h+=`<div class="stat-card-info"><div class="stat-card-name">${b.n}</div>`;
+h+=`<div class="stat-card-sub">${tp?badge(tp,true):''}${tp?tp.name:''} · ${rc}</div></div></div>`;
+h+=`<div class="stat-card-hero"><div class="stat-card-hero-num">${b.wkts}</div><div class="stat-card-hero-label">Wickets</div></div>`;
+h+=`<div class="stat-tiles">`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.inn}</div><div class="stat-tile-label">Innings</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.avg}</div><div class="stat-tile-label">Average</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.econ}</div><div class="stat-tile-label">Economy</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.best}</div><div class="stat-tile-label">Best</div></div>`;
+h+=`</div><div class="stat-tiles">`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.fives}</div><div class="stat-tile-label">5-Fers</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.threes}</div><div class="stat-tile-label">3-Fers</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.overs}</div><div class="stat-tile-label">Overs</div></div>`;
+h+=`<div class="stat-tile"><div class="stat-tile-num">${b.maidens}</div><div class="stat-tile-label">Maidens</div></div>`;
+h+=`</div></div>`;});
+h+='</div></div>';
+return h;}
+
+function renderKnockouts(){
+if(curMatch<schedule.length)return '<div class="empty-state"><div class="icon">🏆</div>Complete the round robin to unlock knockouts.</div>';
+let pts=calcPoints(),top4=pts.slice(0,4);
+let h='<div class="knockout-container">';
+h+='<div class="ko-stage"><div class="ko-stage-label">Semi-Finals</div><div class="ko-matches">';
+h+=koCard(knockouts.sf1,'sf1',top4[0],top4[3],'#1 vs #4');
+h+=koCard(knockouts.sf2,'sf2',top4[1],top4[2],'#2 vs #3');
+h+='</div></div>';
+h+='<div class="ko-stage"><div class="ko-stage-label">Final</div><div class="ko-matches">';
+if(knockouts.f)h+=koCard(knockouts.f,'final',null,null,'Championship');
+else h+=`<div class="ko-card"><div class="ko-tbd">${knockouts.sf1?'Winner SF1':'TBD'}</div><div class="ko-tbd">${knockouts.sf2?'Winner SF2':'TBD'}</div></div>`;
+h+='</div></div>';
+if(knockouts.f&&knockouts.f.winner){
+h+=`<div class="champion-banner"><div class="champion-label">🏆 Champion 🏆</div><div class="champion-name">${badge(knockouts.f.winner)} ${knockouts.f.winner.name}</div></div>`;}
+return h+'</div>';}
+
+function koCard(match,type,s1,s2,label){
+let oc=match?`onclick="showMatch(0,'${type}')"`:'';
+let h=`<div class="ko-card" ${oc}><span class="ko-vs">VS</span>`;
+if(match){let w1=match.winner===match.t1,w2=match.winner===match.t2;
+h+=`<div class="ko-team${w1?' winner':''}">${badge(match.t1,true)} ${match.t1.name}<span class="ko-score">${match.inn1.score}/${match.inn1.wkts} (${match.inn1.overs})</span></div>`;
+h+=`<div class="ko-team${w2?' winner':''}">${badge(match.t2,true)} ${match.t2.name}<span class="ko-score">${match.inn2.score}/${match.inn2.wkts} (${match.inn2.overs})</span></div>`;
+}else{h+=`<div class="ko-tbd">${s1?badge(T[s1.idx],true)+' '+s1.name:'TBD'}</div>`;
+h+=`<div class="ko-tbd">${s2?badge(T[s2.idx],true)+' '+s2.name:'TBD'}</div>`;}
+return h+'</div>';}
+
+function showMatch(idx,type){let m;if(type==='rr')m=results[idx];else if(type==='sf1')m=knockouts.sf1;
+else if(type==='sf2')m=knockouts.sf2;else if(type==='final')m=knockouts.f;if(!m)return;
+document.getElementById('mtitle').textContent=m.t1.name+' vs '+m.t2.name;
+document.getElementById('mbody').innerHTML=renderMatchDetail(m);document.getElementById('modal').classList.remove('hidden');}
+function closeModal(){document.getElementById('modal').classList.add('hidden');}
+
+function renderMatchDetail(m){return renderInnings(m.inn1,m.t1)+renderInnings(m.inn2,m.t2)+`<div class="match-result">${m.result}</div>`;}
+
+function renderInnings(inn,team){
+let h=`<div class="innings"><div class="innings-header">${badge(team,true)} <span>${inn.team}</span><span class="innings-score">${inn.score}/${inn.wkts} (${inn.overs} ov)</span></div>`;
+h+=`<table><thead><tr><th>Batsman</th><th>Dismissal</th><th style="text-align:right">R</th><th style="text-align:right">B</th><th style="text-align:right">4s</th><th style="text-align:right">6s</th><th style="text-align:right">SR</th></tr></thead><tbody>`;
+inn.batStats.forEach((bs,bi)=>{let rc=bs.r>=100?'color:var(--gold);font-weight:800':bs.r>=50?'color:var(--gold2)':'';let ms=bs.r>=100?' 💯':bs.r>=50?' ★':'';let zb=bi%2?'background:rgba(255,255,255,.02)':'';h+=`<tr style="${zb}"><td>${bs.n}</td><td style="color:var(--dim);font-size:.7rem;max-width:170px">${bs.out?bs.how:'not out'}</td><td style="text-align:right;${rc}"><strong>${bs.r}${ms}</strong></td><td style="text-align:right">${bs.b}</td><td style="text-align:right">${bs.f}</td><td style="text-align:right">${bs.sx}</td><td style="text-align:right">${bs.sr}</td></tr>`;});
+h+=`</tbody></table><div class="total-bar"><span>Extras: ${inn.extras.w}w, ${inn.extras.nb}nb = ${inn.extras.w+inn.extras.nb}</span><span>Total: ${inn.score}/${inn.wkts} (${inn.overs} ov)</span></div>`;
+if(inn.fow.length)h+=`<div class="fow-line"><strong>FOW:</strong> ${inn.fow.map(f=>`${f.w}-${f.s} (${f.n}, ${f.o})`).join(', ')}</div>`;
+h+=`<table style="margin-top:.75rem"><thead><tr><th>Bowler</th><th style="text-align:right">O</th><th style="text-align:right">M</th><th style="text-align:right">R</th><th style="text-align:right">W</th><th style="text-align:right">Econ</th></tr></thead><tbody>`;
+inn.bwlStats.forEach((bs,bi)=>{let wc=bs.w>=5?'color:var(--gold);font-weight:800':bs.w>=3?'color:var(--gold2)':'';let ms=bs.w>=5?' 🔥':bs.w>=3?' ★':'';let zb=bi%2?'background:rgba(255,255,255,.02)':'';h+=`<tr style="${zb}"><td>${bs.n}</td><td style="text-align:right">${bs.o}</td><td style="text-align:right">${bs.m}</td><td style="text-align:right">${bs.r}</td><td style="text-align:right;${wc}"><strong>${bs.w}${ms}</strong></td><td style="text-align:right">${bs.ec}</td></tr>`;});
+h+='</tbody></table>';
+h+=`<div style="margin-top:.75rem"><span style="font-size:.65rem;color:var(--dim2);text-transform:uppercase;letter-spacing:.5px">Over-by-over</span><div class="over-blocks">`;
+inn.overRuns.forEach((o,i)=>{let cls=o.r>=10?'high':o.r>=7?'med':'low';if(o.w)cls+=' wkt';
+h+=`<div class="over-block ${cls}" title="Over ${i+1}: ${o.r} runs${o.w?' (W)':''}">${o.r}</div>`;});
+h+='</div></div>';
+h+=`<button class="log-toggle" onclick="let el=this.nextElementSibling;el.style.display=el.style.display==='none'?'block':'none';this.textContent=this.textContent.includes('Show')?'Hide Ball Log':'Show Ball Log';event.stopPropagation()">Show Ball Log</button>`;
+h+=`<div class="ball-log" style="display:none">`;let co=-1;
+inn.ballLog.forEach(b=>{let ov=parseInt(b.ov);if(ov!==co){if(co>=0)h+='<br>';h+=`<strong style="color:var(--text)">Over ${ov+1}:</strong> `;co=ov;}
+let cls=b.w?'w':b.r===4?'b':b.r===6?'s':'';h+=`<span class="${cls}">${b.cmt}</span> `;});
+return h+'</div></div>';}
+
+function updateUI(){
+let done=curMatch+(knockouts.sf1?1:0)+(knockouts.sf2?1:0)+(knockouts.f?1:0);
+document.getElementById('mc').textContent=`${done} / 58`;
+document.getElementById('progFill').style.width=`${(done/58*100).toFixed(1)}%`;
+let btnN=document.getElementById('btnNext'),btnR=document.getElementById('btnReset');
+if(phase==='done'){
+  btnN.style.display='none';
+  btnR.className='btn btn-gold';btnR.textContent='Restart →';
+}else{
+  btnN.style.display='';btnN.disabled=false;
+  btnR.className='btn btn-ghost';btnR.textContent='Restart';
+}
+if(activePage==='tournament'){renderSubTabs();renderContent();}}
+
+genSchedule();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
